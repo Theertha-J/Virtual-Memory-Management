@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Mini Virtual Memory Manager</title>
+    <style>
+        body {
+            font-family: Arial;
+            background-color: #f4f4f4;
+            text-align: center;
+        }
+        .container {
+            background: white;
+            width: 500px;
+            padding: 20px;
+            margin: 50px auto;
+            border-radius: 10px;
+            box-shadow: 0 0 10px gray;
+        }
+        input {
+            margin: 5px;
+            padding: 8px;
+            width: 80%;
+        }
+        button {
+            padding: 10px 20px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .result {
+            margin-top: 20px;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Mini Virtual Memory Manager</h2>
+
+    <label>Logical Address:</label><br>
+    <input type="number" id="logical_address"><br>
+
+    <label>Page Size:</label><br>
+    <input type="number" id="page_size"><br>
+
+    <label>Number of Pages:</label><br>
+    <input type="number" id="num_pages"><br>
+
+    <label>Enter Page Table (comma separated):</label><br>
+    <input type="text" id="page_table" placeholder="Example: 5,3,8"><br><br>
+
+    <button onclick="calculate()">Calculate</button>
+
+    <div class="result" id="output"></div>
+</div>
+
+<script>
+function calculate() {
+    let logical = parseInt(document.getElementById("logical_address").value);
+    let pageSize = parseInt(document.getElementById("page_size").value);
+    let numPages = parseInt(document.getElementById("num_pages").value);
+    let pageTable = document.getElementById("page_table").value.split(",");
+
+    let pageNumber = Math.floor(logical / pageSize);
+    let offset = logical % pageSize;
+
+    let outputDiv = document.getElementById("output");
+
+    if (pageNumber >= numPages) {
+        outputDiv.innerHTML = "<h3 style='color:red;'>Invalid Page Number!</h3>";
+        return;
+    }
+
+    let frameNumber = parseInt(pageTable[pageNumber]);
+    let physicalAddress = frameNumber * pageSize + offset;
+
+    outputDiv.innerHTML = `
+        <h3>Result</h3>
+        Logical Address: ${logical} <br>
+        Page Number: ${pageNumber} <br>
+        Offset: ${offset} <br>
+        Frame Number: ${frameNumber} <br>
+        Physical Address: ${physicalAddress}
+    `;
+}
+</script>
+
+</body>
+</html>
