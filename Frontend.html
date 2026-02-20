@@ -4,91 +4,120 @@
     <title>Mini Virtual Memory Manager</title>
     <style>
         body {
-            font-family: Arial;
-            background-color: #f4f4f4;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
             text-align: center;
+            margin: 0;
+            padding: 0;
         }
         .container {
-            background: white;
+            background: #ffffff;
             width: 500px;
-            padding: 20px;
-            margin: 50px auto;
-            border-radius: 10px;
-            box-shadow: 0 0 10px gray;
+            padding: 25px;
+            margin: 60px auto;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+        h2 {
+            color: #4b0082;
+            margin-bottom: 20px;
+        }
+        label {
+            font-weight: bold;
+            color: #333;
         }
         input {
-            margin: 5px;
-            padding: 8px;
-            width: 80%;
+            margin: 8px 0;
+            padding: 10px;
+            width: 85%;
+            border-radius: 8px;
+            border: 2px solid #ddd;
+            outline: none;
+            transition: 0.3s;
+        }
+        input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 8px rgba(102, 126, 234, 0.5);
         }
         button {
-            padding: 10px 20px;
-            background-color: #4CAF50;
+            padding: 10px 25px;
+            background: linear-gradient(135deg, #ff6a00, #ee0979);
             color: white;
             border: none;
+            border-radius: 8px;
+            font-size: 16px;
             cursor: pointer;
+            transition: 0.3s;
         }
         button:hover {
-            background-color: #45a049;
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
         }
         .result {
             margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            background: #f0f8ff;
+            border-left: 6px solid #667eea;
             text-align: left;
+            color: #333;
+        }
+        .error {
+            color: white;
+            background: #e74c3c;
+            padding: 10px;
+            border-radius: 8px;
+            font-weight: bold;
         }
     </style>
 </head>
 <body>
-
 <div class="container">
     <h2>Mini Virtual Memory Manager</h2>
-
     <label>Logical Address:</label><br>
-    <input type="number" id="logical_address"><br>
-
+    <input type="number" id="logical_address" placeholder="Enter logical address"><br>
     <label>Page Size:</label><br>
-    <input type="number" id="page_size"><br>
-
+    <input type="number" id="page_size" placeholder="Enter page size"><br>
     <label>Number of Pages:</label><br>
-    <input type="number" id="num_pages"><br>
-
+    <input type="number" id="num_pages" placeholder="Enter number of pages"><br>
     <label>Enter Page Table (comma separated):</label><br>
     <input type="text" id="page_table" placeholder="Example: 5,3,8"><br><br>
-
     <button onclick="calculate()">Calculate</button>
-
     <div class="result" id="output"></div>
 </div>
-
 <script>
 function calculate() {
     let logical = parseInt(document.getElementById("logical_address").value);
     let pageSize = parseInt(document.getElementById("page_size").value);
     let numPages = parseInt(document.getElementById("num_pages").value);
-    let pageTable = document.getElementById("page_table").value.split(",");
-
-    let pageNumber = Math.floor(logical / pageSize);
-    let offset = logical % pageSize;
-
+    let pageTableInput = document.getElementById("page_table").value;
     let outputDiv = document.getElementById("output");
-
-    if (pageNumber >= numPages) {
-        outputDiv.innerHTML = "<h3 style='color:red;'>Invalid Page Number!</h3>";
+    if (isNaN(logical) || isNaN(pageSize) || isNaN(numPages) || pageTableInput === "") {
+        outputDiv.innerHTML = "<div class='error'>Please fill all fields correctly!</div>";
         return;
     }
-
-    let frameNumber = parseInt(pageTable[pageNumber]);
+    let pageTable = pageTableInput.split(",").map(x => parseInt(x.trim()));
+    let pageNumber = Math.floor(logical / pageSize);
+    let offset = logical % pageSize;
+    if (pageNumber >= numPages || pageNumber >= pageTable.length) {
+        outputDiv.innerHTML = "<div class='error'>Invalid Page Number!</div>";
+        return;
+    }
+    let frameNumber = pageTable[pageNumber];
+    if (isNaN(frameNumber)) {
+        outputDiv.innerHTML = "<div class='error'>Invalid Page Table Entry!</div>";
+        return;
+    }
     let physicalAddress = frameNumber * pageSize + offset;
-
     outputDiv.innerHTML = `
-        <h3>Result</h3>
-        Logical Address: ${logical} <br>
-        Page Number: ${pageNumber} <br>
-        Offset: ${offset} <br>
-        Frame Number: ${frameNumber} <br>
-        Physical Address: ${physicalAddress}
+        <h3 style="color:#4b0082;">Result</h3>
+        <b>Logical Address:</b> ${logical} <br>
+        <b>Page Number:</b> ${pageNumber} <br>
+        <b>Offset:</b> ${offset} <br>
+        <b>Frame Number:</b> ${frameNumber} <br>
+        <b>Physical Address:</b> ${physicalAddress}
     `;
 }
 </script>
-
 </body>
 </html>
